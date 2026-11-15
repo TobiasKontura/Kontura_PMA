@@ -1,36 +1,20 @@
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import {
-  Button,
-  StyleSheet,
-  Text,
-  View,
-  TextInput,
-  ScrollView,
-  FlatList,
-} from "react-native";
-import Item from "./src/components/Item";
+import { StyleSheet, Text, View, Pressable } from "react-native";
 
 export default function App() {
   const [item, setItem] = useState("");
   const [tasks, setTasks] = useState([]);
 
-  function handleAddItem() {
-    const id = "id" + Math.random().toString(16).slice(2);
-    console.log(id);
-    console.log("Item: ", item);
-    setTasks((prevTasks) => [
-      ...prevTasks,
-      { done: false, id: id, title: item },
+  function handlePlus() {
+    setTasks((currentTasks) => [
+      ...currentTasks,
+      { id: Math.random().toString(), value: item },
     ]);
     setItem("");
-    console.log("Tasks: ", tasks);
   }
 
-  function handleDeleteItem(id) {
-    setTasks((currentTasks) => {
-      return currentTasks.filter((task) => task.id !== id);
-    });
+  function handleMinus() {
+    setTasks((currentTasks) => currentTasks.slice(0, -1));
   }
 
   function handleClearTasks() {
@@ -41,14 +25,33 @@ export default function App() {
     <View style={styles.container}>
       <View>
         <Text style={styles.nazov}>Počitadlo objednavok</Text>
-        <Text style={styles.pocet}>{tasks.length}</Text>
-        <Button style={styles.plus} onPress={handleAddItem} title="+" />
-        <Button style={styles.minus} onPress={handleDeleteItem} title="-" />
-        <Button
-          style={styles.clear}
-          onPress={handleClearTasks}
-          title="Vynulovať"
-        />
+        <Text style={tasks.length > 4 ? styles.viac : styles.menej}>
+          {" "}
+          {tasks.length}{" "}
+        </Text>
+
+        <View style={styles.buttons}>
+          <Pressable
+            style={[styles.button, tasks.length === 0 && styles.disabledButton]}
+            onPress={handleMinus}
+            disabled={tasks.length === 0}
+          >
+            <Text style={styles.buttonText}>-</Text>
+          </Pressable>
+
+          <Pressable style={styles.button} onPress={handlePlus}>
+            <Text style={styles.buttonText}>+</Text>
+          </Pressable>
+        </View>
+        <Pressable style={styles.button} onPress={handleClearTasks}>
+          <Text style={styles.buttonText}>Vynulovať</Text>
+        </Pressable>
+
+        {tasks.length > 4 && (
+          <Text style={{ color: "red", fontSize: 20, textAlign: "center" }}>
+            Dosiahnuty limit!
+          </Text>
+        )}
       </View>
     </View>
   );
@@ -67,23 +70,39 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 20,
   },
-  pocet: {
+  buttons: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 20,
+    marginBottom: 20,
+  },
+  button: {
+    backgroundColor: "#2196F3",
+    paddingVertical: 15,
+    paddingHorizontal: 35,
+    borderRadius: 10,
+    minWidth: 80,
+    alignItems: "center",
+  },
+  buttonText: {
+    color: "white",
+    fontSize: 30,
+    fontWeight: "bold",
+  },
+  disabledButton: {
+    backgroundColor: "#cccccc",
+  },
+  viac: {
+    color: "#ff0000",
     fontSize: 80,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 20,
   },
-  plus: {
+  menej: {
+    fontSize: 80,
+    fontWeight: "bold",
     textAlign: "center",
-    justifyContent: "space-around",
-    marginBottom: 20,
-  },
-  minus: {
-    backgroundColor: "#f44336",
-    marginBottom: 20,
-  },
-  clear: {
-    backgroundColor: "#ff9800",
     marginBottom: 20,
   },
 });
